@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlantCare - Calendario</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Roboto', sans-serif; background: #f0f8ff; margin:0; padding:20px; }
+h1 { text-align:center; color:#2e8b57; }
+.form-section, .calendario { background:#ffffffcc; border-radius:20px; padding:20px; margin-bottom:20px; box-shadow:0 5px 10px rgba(0,0,0,0.2);}
+label { display:block; margin-top:12px; font-weight:700; color:#2e8b57; }
+select, input { width:100%; padding:10px; margin-top:5px; border-radius:8px; border:1px solid #2e8b57; font-size:16px;}
+button { width:100%; padding:15px; margin-top:20px; background:linear-gradient(45deg,#2e8b57,#3cb371); color:white; border:none; border-radius:15px; font-size:18px; cursor:pointer; transition:all 0.3s ease;}
+button:hover { background:linear-gradient(45deg,#3cb371,#2e8b57); transform:scale(1.03); }
+.calendario h2 { color:#2e8b57; margin-top:0;}
+.planta-card { background:#d0f0fd; padding:10px; margin:5px 0; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+</style>
+</head>
+<body>
+
+<h1>🌿 PlantCare - Calendario Visual 🌿</h1>
+
+<div class="form-section">
+    <label for="tipo">Tipo de planta:</label>
+    <select id="tipo" onchange="llenarSubtipos()">
+        <option value="">Selecciona tipo</option>
+        <option value="suculenta">Suculenta</option>
+        <option value="cactus">Cactus</option>
+        <option value="hortaliza">Hortaliza / Huerto</option>
+        <option value="frutal">Frutal</option>
+        <option value="ornamental">Ornamental</option>
+        <option value="interior">Interior</option>
+    </select>
+
+    <label for="subtipo">Subtipo / Especie:</label>
+    <select id="subtipo"><option value="">Selecciona subtipo</option></select>
+
+    <label for="maceta">Tamaño de maceta (litros):</label>
+    <input type="number" id="maceta" placeholder="Ej. 15">
+
+    <label for="sustrato">Tipo de suelo:</label>
+    <select id="sustrato">
+        <option value="arenoso">Arenoso</option>
+        <option value="arcilloso">Arcilloso</option>
+        <option value="franco">Franco</option>
+        <option value="humus">Humus/Turba</option>
+        <option value="compost">Compost</option>
+        <option value="limoso">Limoso</option>
+        <option value="piedra">Piedra/Grava</option>
+    </select>
+
+    <button onclick="agregarPlanta()">➕ Agregar Planta</button>
+</div>
+
+<div class="calendario" id="calendario">
+    <h2>📅 Calendario de riego y fertilización (7 días)</h2>
+    <div id="dias"></div>
+</div>
+
+<script>
+// Lista de subtipos por tipo
+const subtipos = {
+    suculenta: ["Aloe vera","Echeveria","Kalanchoe","Sedum","Haworthia","Crassula"],
+    cactus: ["Nopal","Saguaro","Cactus barril","Cholla","Cereus"],
+    hortaliza: ["Tomate","Lechuga","Pimiento","Zanahoria","Pepino"],
+    frutal: ["Piña Miel","Fresa","Limón enano","Guayaba","Naranja enana"],
+    ornamental: ["Rosa","Petunia","Geranio","Orquídea","Hibisco"],
+    interior: ["Monstera","Pothos","Helecho","Calathea","Ficus"]
+};
+
+// Array de plantas agregadas
+let plantas = [];
+
+// Llenar subtipos
+function llenarSubtipos(){
+    const tipo = document.getElementById("tipo").value;
+    const select = document.getElementById("subtipo");
+    select.innerHTML = '<option value="">Selecciona subtipo</option>';
+    if(tipo && subtipos[tipo]){
+        subtipos[tipo].forEach(s => select.innerHTML += `<option value="${s}">${s}</option>`);
+    }
+}
+
+// Agregar planta y actualizar calendario
+function agregarPlanta(){
+    const tipo = document.getElementById("tipo").value;
+    const subtipo = document.getElementById("subtipo").value;
+    const maceta = parseFloat(document.getElementById("maceta").value);
+    const suelo = document.getElementById("sustrato").value;
+
+    if(!tipo || !subtipo || isNaN(maceta) || maceta<=0 || !suelo){
+        alert("Completa todos los datos correctamente.");
+        return;
+    }
+
+    let planta = {tipo, subtipo, maceta, suelo};
+
+    // Calcular riego y fertilización
+    let agua = maceta*25; let freqRiego=7; let freqFert=14;
+    let humus=(maceta/10)*10; let melaza=(maceta/10)*2; let NPK=(maceta/10)*5;
+
+    switch(subtipo){
+        case "Aloe vera": agua*=0.4; freqRiego=14; freqFert=30; break;
+        case "Echeveria": agua*=0.5; freqRiego=12; freqFert=30; break;
+        case "Nopal": agua*=0.3; freqRiego=21; freqFert=45; break;
+        case "Tomate": agua*=1.2; freqRiego=4; freqFert=10; NPK*=1.2; break;
+        case "Piña Miel": agua*=1.2; freqRiego=7; freqFert=14; humus*=1.2; melaza*=1.3; break;
+    }
+    switch(suelo){ case "arenoso": agua*=1.2; freqRiego-=1; break; case "arcilloso": agua*=0.8; freqRiego+=1; break; case "piedra": agua*=1.3; freqRiego-=1; break;}
+
+    planta.agua = agua.toFixed(0);
+    planta.humus = humus.toFixed(0);
+    planta.melaza = melaza.toFixed(0);
+    planta.NPK = NPK.toFixed(0);
+    planta.freqRiego = freqRiego;
+    planta.freqFert = freqFert;
+
+    plantas.push(planta);
+    mostrarCalendario();
+}
+
+// Mostrar calendario 7 días
+function mostrarCalendario(){
+    const diasDiv = document.getElementById("dias");
+    diasDiv.innerHTML = "";
+    const dias = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+
+    for(let i=0;i<7;i++){
+        let diaCard = document.createElement("div");
+        diaCard.innerHTML = `<h3>${dias[i]}</h3>`;
+        plantas.forEach(p=>{
+            // Si toca regar
+            if(i%p.freqRiego===0){
+                diaCard.innerHTML += `<div class="planta-card">💧 Regar ${p.subtipo}: ${p.agua} ml</div>`;
+            }
+            // Si toca fertilizar
+            if(i%p.freqFert===0){
+                diaCard.innerHTML += `<div class="planta-card">🧪 Fertilizar ${p.subtipo}: Humus ${p.humus} ml, Melaza ${p.melaza} ml, NPK ${p.NPK} g</div>`;
+            }
+        });
+        diasDiv.appendChild(diaCard);
+    }
+}
+</script>
+
+</body>
+</html>
